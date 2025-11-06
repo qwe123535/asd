@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>网站源码爬取工具</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3a0ca3;
+            --background-color: #ffffff;
+            --surface-color: #f8f9fa;
+            --text-color: #212529;
+            --text-secondary: #6c757d;
+            --border-color: #dee2e6;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --error-color: #dc3545;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --radius: 8px;
+        }
+
+        .dark-theme {
+            --primary-color: #4895ef;
+            --secondary-color: #3a0ca3;
+            --background-color: #121212;
+            --surface-color: #1e1e1e;
+            --text-color: #e9ecef;
+            --text-secondary: #adb5bd;
+            --border-color: #343a40;
+            --success-color: #20c997;
+            --warning-color: #ffd166;
+            --error-color: #ef476f;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .eye-theme {
+            --primary-color: #2a9d8f;
+            --secondary-color: #264653;
+            --background-color: #f1faee;
+            --surface-color: #e9f5db;
+            --text-color: #1d3557;
+            --text-secondary: #457b9d;
+            --border-color: #a8dadc;
+            --success-color: #2a9d8f;
+            --warning-color: #e9c46a;
+            --error-color: #e76f51;
+            --shadow: 0 4px 12px rgba(42, 157, 143, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+        }
+
+        .theme-switcher {
+            display: flex;
+            gap: 10px;
+        }
+
+        .theme-btn {
+            background: var(--surface-color);
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-color);
+            font-size: 1.2rem;
+        }
+
+        .theme-btn.active {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--surface-color);
+            border-radius: var(--radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .panel-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .panel-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--radius);
+            padding: 10px 20px;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: #333;
+        }
+
+        .btn-error {
+            background: var(--error-color);
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-color);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            background: var(--background-color);
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .file-explorer {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .file-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 15px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .file-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+
+        .file-item:hover {
+            background: rgba(0, 0, 0, 0.03);
+        }
+
+        .dark-theme .file-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .file-item:last-child {
+            border-bottom: none;
+        }
+
+        .file-icon {
+            width: 24px;
+            height: 24px;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-color);
+        }
+
+        .file-name {
+            flex: 1;
+        }
+
+        .file-size {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .file-checkbox {
+            margin-right: 10px;
+        }
+
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: var(--surface-color);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .progress-container {
+            margin: 20px 0;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-color);
+            width: 0%;
+            transition: width 0.5s;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--success-color);
+            color: white;
+            padding: 15px 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .notification.error {
+            background: var(--error-color);
+        }
+
+        .notification.warning {
+            background: var(--warning-color);
+            color: #333;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .feature-card {
+            background: var(--surface-color);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .feature-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .feature-desc {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            margin-top: 50px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: var(--border-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-spider"></i>
+                <span>网站源码爬取工具</span>
+            </div>
+            <div class="theme-switcher">
+                <button class="theme-btn active" data-theme="light" title="浅色模式">
+                    <i class="fas fa-sun"></i>
+                </button>
+                <button class="theme-btn" data-theme="dark" title="深色模式">
+                    <i class="fas fa-moon"></i>
+                </button>
+                <button class="theme-btn" data-theme="eye" title="护眼模式">
+                    <i class="fas fa-eye"></i>
+                </button>
+            </div>
+        </header>
+
+        <main>
+            <div class="main-content">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">网站爬取</h2>
+                    </div>
+                    <div class="input-group">
+                        <label for="targetUrl">目标网站URL</label>
+                        <input type="text" id="targetUrl" placeholder="请输入要爬取的网站URL，例如：www.free-api.com">
+                    </div>
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span id="progressStatus">等待开始</span>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                    </div>
+                    <div class="panel-actions">
+                        <button class="btn" id="crawlBtn">
+                            <i class="fas fa-spider"></i> 开始爬取
+                        </button>
+                        <button class="btn btn-secondary" id="resetBtn">
+                            <i class="fas fa-redo"></i> 重置
+                        </button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h2 class="panel-title">文件管理</h2>
+                        <div class="panel-actions">
+                            <button class="btn btn-success" id="downloadAllBtn">
+                                <i class="fas fa-download"></i> 下载全部
+                            </button>
+                        </div>
+                    </div>
+                    <div class="file-explorer">
+                        <div class="file-header">
+                            <span>已爬取的文件</span>
+                            <span id="fileCount">0 个文件</span>
+                        </div>
+                        <div class="file-list" id="fileList">
+                            <div class="empty-state">
+                                <i class="fas fa-folder-open"></i>
+                                <p>暂无文件，请先爬取网站</p>
+                            </div>
+                        </div>
+                        <div class="status-bar">
+                            <div>
+                                <input type="checkbox" id="selectAll">
+                                <label for="selectAll">全选</label>
+                            </div>
+                            <button class="btn btn-secondary" id="downloadSelectedBtn">
+                                <i class="fas fa-download"></i> 下载选中文件
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <h3 class="feature-title">源码提取</h3>
+                    <p class="feature-desc">自动爬取目标网站的HTML、CSS、JavaScript等源代码文件。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-folder-tree"></i>
+                    </div>
+                    <h3 class="feature-title">智能分类</h3>
+                    <p class="feature-desc">将不同类型的文件自动分类到对应文件夹，便于管理和使用。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-file-archive"></i>
+                    </div>
+                    <h3 class="feature-title">压缩打包</h3>
+                    <p class="feature-desc">将爬取的文件自动打包为ZIP压缩包，方便下载和分享。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-palette"></i>
+                    </div>
+                    <h3 class="feature-title">多主题支持</h3>
+                    <p class="feature-desc">支持浅色、深色和护眼模式，适应不同使用环境和用户偏好。</p>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>网站源码爬取工具 &copy; 2023 - 基于第三方API开发</p>
+        </footer>
+    </div>
+
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notificationText">操作成功！</span>
+    </div>
+
+    <script>
+        // 主题切换功能
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // 移除所有主题类
+                document.body.classList.remove('dark-theme', 'eye-theme');
+                
+                // 更新活动按钮
+                document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                // 应用新主题
+                const theme = this.getAttribute('data-theme');
+                if (theme === 'dark') {
+                    document.body.classList.add('dark-theme');
+                } else if (theme === 'eye') {
+                    document.body.classList.add('eye-theme');
+                }
+            });
+        });
+
+        // 模拟文件数据
+        const mockFiles = [
+            { name: 'index.html', type: 'html', size: '15.2 KB', selected: true },
+            { name: 'styles.css', type: 'css', size: '8.7 KB', selected: true },
+            { name: 'script.js', type: 'js', size: '12.4 KB', selected: true },
+            { name: 'main.js', type: 'js', size: '5.3 KB', selected: true },
+            { name: 'utils.js', type: 'js', size: '3.1 KB', selected: true },
+            { name: 'responsive.css', type: 'css', size: '4.2 KB', selected: true },
+            { name: 'images/logo.png', type: 'image', size: '23.5 KB', selected: true },
+            { name: 'images/banner.jpg', type: 'image', size: '45.8 KB', selected: true },
+            { name: 'fonts/font.woff', type: 'font', size: '32.1 KB', selected: true },
+            { name: 'data.json', type: 'json', size: '2.1 KB', selected: true }
+        ];
+
+        // 文件类型图标映射
+        const fileIcons = {
+            'html': 'fab fa-html5',
+            'css': 'fab fa-css3-alt',
+            'js': 'fab fa-js',
+            'image': 'fas fa-image',
+            'font': 'fas fa-font',
+            'json': 'fas fa-code'
+        };
+
+        // 文件类型颜色映射
+        const fileColors = {
+            'html': '#e34f26',
+            'css': '#1572b6',
+            'js': '#f7df1e',
+            'image': '#9c27b0',
+            'font': '#4caf50',
+            'json': '#6b7280'
+        };
+
+        // 渲染文件列表
+        function renderFileList(files) {
+            const fileList = document.getElementById('fileList');
+            const fileCount = document.getElementById('fileCount');
+            
+            if (files.length === 0) {
+                fileList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-folder-open"></i>
+                        <p>暂无文件，请先爬取网站</p>
+                    </div>
+                `;
+                fileCount.textContent = '0 个文件';
+                return;
+            }
+            
+            fileList.innerHTML = '';
+            fileCount.textContent = `${files.length} 个文件`;
+            
+            files.forEach(file => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <input type="checkbox" class="file-checkbox" ${file.selected ? 'checked' : ''} data-name="${file.name}">
+                    <div class="file-icon" style="color: ${fileColors[file.type]}">
+                        <i class="${fileIcons[file.type]}"></i>
+                    </div>
+                    <div class="file-name">${file.name}</div>
+                    <div class="file-size">${file.size}</div>
+                `;
+                fileList.appendChild(fileItem);
+            });
+            
+            // 绑定复选框事件
+            document.querySelectorAll('.file-checkbox').forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const fileName = this.getAttribute('data-name');
+                    const file = files.find(f => f.name === fileName);
+                    if (file) {
+                        file.selected = this.checked;
+                    }
+                    updateSelectAllState();
+                });
+            });
+        }
+
+        // 更新全选状态
+        function updateSelectAllState() {
+            const checkboxes = document.querySelectorAll('.file-checkbox');
+            const selectAll = document.getElementById('selectAll');
+            
+            if (checkboxes.length === 0) {
+                selectAll.checked = false;
+                return;
+            }
+            
+            const allChecked = Array.from(checkboxes).every(cb => cb.checked);
+            const someChecked = Array.from(checkboxes).some(cb => cb.checked);
+            
+            selectAll.checked = allChecked;
+            selectAll.indeterminate = someChecked && !allChecked;
+        }
+
+        // 全选功能
+        document.getElementById('selectAll').addEventListener('change', function() {
+            const checkboxes = document.querySelectorAll('.file-checkbox');
+            checkboxes.forEach(checkbox => {
+                checkbox.checked = this.checked;
+                const fileName = checkbox.getAttribute('data-name');
+                const file = mockFiles.find(f => f.name === fileName);
+                if (file) {
+                    file.selected = this.checked;
+                }
+            });
+        });
+
+        // 显示通知
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            
+            notificationText.textContent = message;
+            
+            notification.className = 'notification';
+            if (type === 'error') {
+                notification.classList.add('error');
+            } else if (type === 'warning') {
+                notification.classList.add('warning');
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // 模拟进度更新
+        function updateProgress(percent, status) {
+            const progressFill = document.getElementById('progressFill');
+            const progressStatus = document.getElementById('progressStatus');
+            const progressPercent = document.getElementById('progressPercent');
+            
+            progressFill.style.width = `${percent}%`;
+            progressStatus.textContent = status;
+            progressPercent.textContent = `${percent}%`;
+        }
+
+        // 爬取网站功能
+        document.getElementById('crawlBtn').addEventListener('click', function() {
+            const url = document.getElementById('targetUrl').value.trim();
+            
+            if (!url) {
+                showNotification('请输入要爬取的网站URL', 'error');
+                return;
+            }
+            
+            const crawlBtn = document.getElementById('crawlBtn');
+            const originalText = crawlBtn.innerHTML;
+            crawlBtn.innerHTML = '<div class="loading"></div> 爬取中...';
+            crawlBtn.disabled = true;
+            
+            // 模拟爬取过程
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += 5;
+                
+                if (progress <= 20) {
+                    updateProgress(progress, '正在连接目标网站...');
+                } else if (progress <= 50) {
+                    updateProgress(progress, '正在解析网站结构...');
+                } else if (progress <= 80) {
+                    updateProgress(progress, '正在提取源代码文件...');
+                } else if (progress < 100) {
+                    updateProgress(progress, '正在分类整理文件...');
+                } else {
+                    updateProgress(100, '爬取完成！');
+                    clearInterval(progressInterval);
+                    
+                    // 模拟API调用成功
+                    setTimeout(() => {
+                        renderFileList(mockFiles);
+                        showNotification(`成功爬取网站: ${url}`);
+                        crawlBtn.innerHTML = originalText;
+                        crawlBtn.disabled = false;
+                    }, 500);
+                }
+            }, 200);
+        });
+
+        // 重置功能
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            document.getElementById('targetUrl').value = '';
+            updateProgress(0, '等待开始');
+            renderFileList([]);
+            showNotification('已重置所有内容');
+        });
+
+        // 下载全部文件
+        document.getElementById('downloadAllBtn').addEventListener('click', function() {
+            if (mockFiles.length === 0) {
+                showNotification('没有可下载的文件', 'warning');
+                return;
+            }
+            
+            // 模拟下载过程
+            const downloadBtn = document.getElementById('downloadAllBtn');
+            const originalText = downloadBtn.innerHTML;
+            downloadBtn.innerHTML = '<div class="loading"></div> 打包中...';
+            downloadBtn.disabled = true;
+            
+            setTimeout(() => {
+                showNotification('已开始下载全部文件压缩包');
+                downloadBtn.innerHTML = originalText;
+                downloadBtn.disabled = false;
+                
+                // 在实际应用中，这里会调用API下载压缩包
+                // window.location.href = 'https://v.api.aa1.cn/api/api-bz/down/5595aa8a4ca092aeccd668bd7f95b7a.zip';
+            }, 1500);
+        });
+
+        // 下载选中文件
+        document.getElementById('downloadSelectedBtn').addEventListener('click', function() {
+            const selectedFiles = mockFiles.filter(file => file.selected);
+            
+            if (selectedFiles.length === 0) {
+                showNotification('请先选择要下载的文件', 'warning');
+                return;
+            }
+            
+            // 模拟下载过程
+            const downloadBtn = document.getElementById('downloadSelectedBtn');
+            const originalText = downloadBtn.innerHTML;
+            downloadBtn.innerHTML = '<div class="loading"></div> 打包中...';
+            downloadBtn.disabled = true;
+            
+            setTimeout(() => {
+                showNotification(`已开始下载选中的 ${selectedFiles.length} 个文件`);
+                downloadBtn.innerHTML = originalText;
+                downloadBtn.disabled = false;
+            }, 1500);
+        });
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            renderFileList([]);
+        });
+    </script>
+</body>
+  </html>
